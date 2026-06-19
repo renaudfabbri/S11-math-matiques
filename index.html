@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2D2D5E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Quiz 11 — Mathématiques | GRETA Lectio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dk:#2D2D5E; --accent:rgba(45,45,94,0.85); --lightbg:rgba(45,45,94,0.06);
+  --ink:#1E1208; --paper:#FDFAF6; --cream:#FAF6F0; --sand:#F5E6C8;
+  --green:#1A5C2E; --greenlt:#EDF5EF;
+  --red:#A02020; --redlt:#FBEAE8;
+  --amber:#9A6010; --amberlt:#FDF3DC;
+  --border:#E0D5C8; --muted:#8A7A6A;
+  --sh:0 2px 16px rgba(44,26,14,.10); --r:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;min-height:100vh}
+header{background:var(--dk);color:white;text-align:center;padding:1.2em 1em .8em;position:sticky;top:0;z-index:100}
+header h1{font-family:'Playfair Display',serif;font-size:1.2em;font-weight:700;letter-spacing:.02em}
+header p{font-size:.8em;opacity:.7;margin-top:.2em}
+.prog-wrap{background:var(--cream);padding:.5em 1em;display:none;position:sticky;top:56px;z-index:99;border-bottom:1px solid var(--border)}
+.prog-track{background:var(--sand);height:8px;border-radius:4px;overflow:hidden;position:relative}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--dk),var(--accent));border-radius:4px;transition:width .4s ease}
+.prog-info{display:flex;justify-content:space-between;font-size:.75em;color:var(--muted);margin-top:.3em}
+main{max-width:640px;margin:0 auto;padding:1em}
+
+/* HOME */
+.hero-img{width:100%;max-height:280px;object-fit:cover;border-radius:var(--r);margin-bottom:1em;box-shadow:var(--sh)}
+.hero-placeholder{margin-bottom:1em}
+.intro-card{background:white;border:1px solid var(--border);border-radius:var(--r);padding:1.2em;margin-bottom:1em;box-shadow:var(--sh)}
+.intro-card h2{font-family:'Playfair Display',serif;font-size:1.3em;color:var(--dk);margin-bottom:.6em}
+.text-block{background:var(--lightbg);border-left:4px solid var(--dk);padding:1em;border-radius:0 var(--r) var(--r) 0;margin:1em 0;font-size:.92em;line-height:1.7;white-space:pre-line}
+.themes-list{list-style:none;margin:1em 0}
+.themes-list li{padding:.5em;margin:.3em 0;background:var(--cream);border-radius:8px;font-size:.9em}
+.themes-list li span{margin-right:.4em}
+.inp-group{margin:1.2em 0}
+.inp-group label{display:block;font-weight:600;margin-bottom:.4em;font-size:.9em}
+.inp-group input{width:100%;padding:.7em 1em;border:2px solid var(--border);border-radius:8px;font-size:1em;font-family:inherit;transition:border-color .2s}
+.inp-group input:focus{border-color:var(--dk);outline:none}
+.name-err{color:var(--red);font-size:.82em;display:none;margin-top:.3em}
+.btn{display:block;width:100%;padding:.9em;border:none;border-radius:var(--r);font-size:1.05em;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--dk);color:white;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+/* QUESTION */
+.text-panel{background:var(--lightbg);border:1px solid var(--border);border-radius:var(--r);margin-bottom:1em;overflow:hidden}
+.text-panel-header{display:flex;align-items:center;justify-content:space-between;padding:.7em 1em;cursor:pointer;font-weight:600;font-size:.9em;color:var(--dk);user-select:none;background:rgba(255,255,255,.5)}
+.text-panel-header:hover{background:rgba(255,255,255,.8)}
+.text-panel-arrow{transition:transform .3s ease;font-size:1.1em}
+.text-panel-arrow.open{transform:rotate(180deg)}
+.text-panel-body{max-height:0;overflow-y:auto;transition:max-height .4s ease,padding .3s ease;padding:0 1em;font-size:.88em;line-height:1.65;white-space:pre-line}
+.text-panel-body.open{max-height:400px;padding:.8em 1em 1em}
+.q-label{font-size:.82em;color:var(--muted);margin-bottom:.3em}
+.q-text{font-size:1.1em;font-weight:600;line-height:1.5;margin-bottom:1em;color:var(--dk)}
+.opts{display:flex;flex-direction:column;gap:.6em}
+.opt{display:flex;align-items:center;gap:.8em;padding:.8em 1em;border:2px solid var(--border);border-radius:var(--r);background:white;cursor:pointer;font-size:.95em;transition:border-color .2s,background .2s;text-align:left;font-family:inherit;width:100%}
+.opt:hover:not(:disabled){border-color:var(--dk);background:var(--lightbg)}
+.ltr{min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--cream);font-weight:700;font-size:.85em;flex-shrink:0;transition:background .2s,color .2s}
+.opt.ok{border-color:var(--green);background:var(--greenlt)}
+.opt.ok .ltr{background:var(--green);color:#fff}
+.opt.ko{border-color:var(--red);background:var(--redlt)}
+.opt.ko .ltr{background:var(--red);color:#fff}
+.opt.show-ok{border-color:#2A7A4B;background:var(--greenlt);opacity:.75}
+.opt.show-ok .ltr{background:#2A7A4B;color:#fff}
+.opt:disabled{cursor:default}
+.fb{display:none;padding:1em;border-radius:var(--r);margin-top:1em;font-size:.9em;line-height:1.5}
+.fb.on{display:block;animation:fadeUp .3s ease}
+.fb.ok{background:var(--greenlt);border:1px solid #B8E0C4}
+.fb.ko{background:var(--redlt);border:1px solid #E8C4C0}
+.nxt{display:none;margin-top:1em}
+.nxt.on{display:block;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* RESULTS */
+.res-card{background:white;border-radius:var(--r);padding:1.5em;margin-bottom:1em;box-shadow:var(--sh);text-align:center}
+.res-score{font-family:'Playfair Display',serif;font-size:3em;font-weight:900;color:var(--dk)}
+.res-pct{font-size:1.3em;font-weight:600;margin:.3em 0}
+.res-msg{font-size:.95em;color:var(--muted);margin-bottom:1em}
+.theme-res{background:white;border:1px solid var(--border);border-radius:var(--r);padding:1em;margin-bottom:.8em}
+.theme-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5em}
+.theme-name{font-weight:600;font-size:.9em}
+.theme-score{font-weight:700;color:var(--dk)}
+.bar-bg{background:var(--sand);height:10px;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .6s ease}
+.bar-fill.g{background:linear-gradient(90deg,var(--green),#3EA065)}
+.bar-fill.m{background:linear-gradient(90deg,var(--amber),#E8A83E)}
+.bar-fill.l{background:linear-gradient(90deg,var(--red),#D05050)}
+.btn-group{display:flex;flex-direction:column;gap:.5em;margin-top:1em}
+.btn-outline{background:transparent;border:2px solid var(--dk);color:var(--dk)}
+.btn-outline:hover{background:var(--lightbg)}
+
+/* Responsive */
+@media(max-width:480px){
+  main{padding:.7em}
+  .q-text{font-size:1em}
+  .res-score{font-size:2.4em}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Quiz 11 — Mathématiques</h1>
+  <p>GRETA Lectio • Quiz 11 — Calcul, logique et résolution de problèmes</p>
+</header>
+<div class="prog-wrap" id="prog-wrap">
+  <div class="prog-track"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+  <div class="prog-info"><span id="prog-txt">Q1/20</span><span id="prog-pct">0%</span></div>
+</div>
+<main>
+  <!-- HOME -->
+  <div id="s-home">
+    <div class="hero-placeholder" style="background:#2D2D5E;height:200px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:white;font-size:2em;">📐 Mathématiques</div>
+    <div class="intro-card">
+      <h2>Mathématiques</h2>
+      <p style="color:var(--muted);font-size:.9em;margin-bottom:.8em">Quiz 11 — Calcul, logique et résolution de problèmes</p>
+      <div class="text-block">Ce quiz évalue vos compétences en mathématiques à travers des situations de la vie quotidienne. Lisez chaque question attentivement et choisissez la bonne réponse.</div>
+      <ul class="themes-list">
+        <li><span>🔢</span> Calcul de base</li>
+        <li><span>📐</span> Géométrie et mesures</li>
+        <li><span>💶</span> Problèmes du quotidien</li>
+        <li><span>📊</span> Fractions et pourcentages</li>
+      </ul>
+      <div class="inp-group">
+        <label for="inp-nom">Nom</label>
+        <input type="text" id="inp-nom" placeholder="Votre nom" autocomplete="family-name">
+      </div>
+      <div class="inp-group">
+        <label for="inp-prenom">Prénom</label>
+        <input type="text" id="inp-prenom" placeholder="Votre prénom" autocomplete="given-name">
+      </div>
+      <div class="name-err" id="name-err">Veuillez saisir votre nom et votre prénom.</div>
+      <button class="btn btn-primary" onclick="tryStart()">Commencer le quiz →</button>
+    </div>
+  </div>
+
+  <!-- QUESTION -->
+  <div id="s-question" style="display:none">
+    <div class="text-panel" id="text-panel">
+      <div class="text-panel-header" onclick="toggleText()">
+        <span>📄 Texte de référence</span>
+        <span class="text-panel-arrow open" id="text-arrow">▼</span>
+      </div>
+      <div class="text-panel-body open" id="text-body"></div>
+    </div>
+    <div class="intro-card">
+      <div class="q-label" id="q-label"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <div class="nxt" id="nxt">
+        <button class="btn btn-primary" onclick="nextQ()">Continuer →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="s-results" style="display:none">
+    <div class="res-card">
+      <div class="res-score" id="res-score">0/20</div>
+      <div class="res-pct" id="res-pct">0%</div>
+      <div class="res-msg" id="res-msg"></div>
+    </div>
+    <div id="themes-detail"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="sendEmail()">📧 Envoyer les résultats</button>
+      <button class="btn btn-outline" onclick="restart()">↻ Recommencer</button>
+    </div>
+  </div>
+</main>
+<script>
+var EMAIL="r.fabbri@fjt-tarbes.fr";
+var QUIZ_ID="11";
+var QUIZ_TITLE="Quiz 11 \u2014 Math\u00e9matiques";
+var TEXT_INTRO="Ce quiz évalue vos compétences en mathématiques à travers des situations de la vie quotidienne. Lisez chaque question attentivement et choisissez la bonne réponse.";
+var QS=[{"q":"Combien font 47 + 86 ?","o":["123","143","133","131"],"a":2,"e":"47 + 86 = 133. On peut décomposer : 47 + 80 = 127, puis 127 + 6 = 133.","th":0},{"q":"Combien font 203 - 78 ?","o":["135","125","115","175"],"a":1,"e":"203 - 78 = 125. On peut calculer : 203 - 80 = 123, puis 123 + 2 = 125.","th":0},{"q":"Combien font 15 × 12 ?","o":["170","190","180","175"],"a":2,"e":"15 × 12 = 180. On peut décomposer : 15 × 10 = 150, 15 × 2 = 30, 150 + 30 = 180.","th":0},{"q":"Combien font 252 ÷ 4 ?","o":["63","62","64","53"],"a":0,"e":"252 ÷ 4 = 63. Vérification : 63 × 4 = 252.","th":0},{"q":"Quel est le double de 135 ?","o":["260","280","275","270"],"a":3,"e":"Le double de 135 = 135 × 2 = 270.","th":0},{"q":"Quel est le périmètre d'un rectangle de 8 m de long et 5 m de large ?","o":["26 m","40 m","13 m","30 m"],"a":0,"e":"Périmètre = 2 × (longueur + largeur) = 2 × (8 + 5) = 2 × 13 = 26 m.","th":1},{"q":"Combien de centimètres y a-t-il dans 2,5 mètres ?","o":["25 cm","2500 cm","250 cm","205 cm"],"a":2,"e":"1 m = 100 cm, donc 2,5 m = 2,5 × 100 = 250 cm.","th":1},{"q":"Quelle est l'aire d'un carré de côté 9 cm ?","o":["36 cm²","81 cm²","72 cm²","90 cm²"],"a":1,"e":"Aire du carré = côté × côté = 9 × 9 = 81 cm².","th":1},{"q":"Combien de grammes y a-t-il dans 1,2 kg ?","o":["120 g","12 000 g","1 200 g","12 g"],"a":2,"e":"1 kg = 1 000 g, donc 1,2 kg = 1 200 g.","th":1},{"q":"Combien de minutes y a-t-il dans 2 heures et demie ?","o":["120 minutes","130 minutes","180 minutes","150 minutes"],"a":3,"e":"2 h = 120 min, 30 min = une demi-heure. 120 + 30 = 150 minutes.","th":1},{"q":"Un billet de bus coûte 1,50 €. Vous achetez un carnet de 10 billets à 12 €. Combien économisez-vous ?","o":["3 €","2 €","5 €","1,50 €"],"a":0,"e":"10 billets à l'unité = 10 × 1,50 = 15 €. En carnet = 12 €. Économie = 15 - 12 = 3 €.","th":2},{"q":"Votre loyer est de 450 € et votre salaire de 1 200 €. Quel pourcentage de votre salaire représente le loyer ?","o":["40 %","35 %","33 %","37,5 %"],"a":3,"e":"450 ÷ 1200 × 100 = 37,5 %.","th":2},{"q":"Une recette pour 4 personnes demande 200 g de farine. Combien faut-il pour 6 personnes ?","o":["300 g","250 g","350 g","400 g"],"a":0,"e":"Pour 1 personne : 200 ÷ 4 = 50 g. Pour 6 : 50 × 6 = 300 g.","th":2},{"q":"Un train part à 14h25 et arrive à 16h10. Combien de temps dure le trajet ?","o":["1h35","2h15","1h55","1h45"],"a":3,"e":"De 14h25 à 16h10 : 14h25 → 16h25 = 2h, puis 16h25 → 16h10 = -15 min. Donc 1h45.","th":2},{"q":"Vous payez 27,50 € avec un billet de 50 €. Combien vous rend-on ?","o":["23,50 €","22,50 €","22 €","32,50 €"],"a":1,"e":"50 - 27,50 = 22,50 €.","th":2},{"q":"Combien font 25 % de 80 ?","o":["25","20","40","16"],"a":1,"e":"25 % de 80 = 80 × 25 ÷ 100 = 20.","th":3},{"q":"Quelle fraction est équivalente à 50 % ?","o":["1/3","1/4","1/2","2/3"],"a":2,"e":"50 % = 50/100 = 1/2 (la moitié).","th":3},{"q":"Un article coûte 40 € et il y a une réduction de 20 %. Quel est le prix final ?","o":["36 €","32 €","28 €","30 €"],"a":1,"e":"20 % de 40 = 8 €. Prix final = 40 - 8 = 32 €.","th":3},{"q":"Combien font 3/4 de 120 ?","o":["90","80","100","60"],"a":0,"e":"3/4 de 120 = 120 × 3 ÷ 4 = 360 ÷ 4 = 90.","th":3},{"q":"Si 30 élèves sur 40 ont réussi un examen, quel est le taux de réussite ?","o":["70 %","80 %","60 %","75 %"],"a":3,"e":"30 ÷ 40 × 100 = 75 %.","th":3}];
+var THEMES=[{"id":"t1","ic":"🔢","name":"Calcul de base"},{"id":"t2","ic":"📐","name":"Géométrie et mesures"},{"id":"t3","ic":"💶","name":"Problèmes du quotidien"},{"id":"t4","ic":"📊","name":"Fractions et pourcentages"}];
+
+var appName="",cur=0,score=0,answered=false;
+var themeScores=[0,0,0,0];
+var textOpen=true;
+
+function toggleText(){
+  textOpen=!textOpen;
+  document.getElementById("text-body").className="text-panel-body"+(textOpen?" open":"");
+  document.getElementById("text-arrow").className="text-panel-arrow"+(textOpen?" open":"");
+}
+
+function showScreen(id){
+  ["s-home","s-question","s-results"].forEach(function(s){
+    document.getElementById(s).style.display="none";
+  });
+  document.getElementById(id).style.display="block";
+  document.getElementById("prog-wrap").style.display=(id==="s-question")?"block":"none";
+  window.scrollTo(0,0);
+}
+
+function tryStart(){
+  var nom=document.getElementById("inp-nom").value.trim();
+  var prenom=document.getElementById("inp-prenom").value.trim();
+  if(!nom||nom.length<2||!prenom||prenom.length<2){
+    document.getElementById("name-err").style.display="block";
+    return;
+  }
+  document.getElementById("name-err").style.display="none";
+  appName=prenom+" "+nom;
+  cur=0;score=0;answered=false;
+  themeScores=[0,0,0,0];
+  showQ();
+}
+
+function showQ(){
+  showScreen("s-question");
+  answered=false;
+  document.getElementById("text-body").textContent=TEXT_INTRO;
+  var q=QS[cur];
+  var total=QS.length;
+  var pct=Math.round(cur/total*100);
+  document.getElementById("prog-bar").style.width=pct+"%";
+  document.getElementById("prog-txt").textContent="Q"+(cur+1)+"/"+total;
+  document.getElementById("prog-pct").textContent=pct+"%";
+  var thIdx=q.th;
+  document.getElementById("q-label").textContent=THEMES[thIdx].ic+" "+THEMES[thIdx].name+" — Question "+(cur+1)+"/"+total;
+  document.getElementById("q-text").textContent=q.q;
+  var optsDiv=document.getElementById("opts");
+  optsDiv.innerHTML="";
+  var letters=["A","B","C","D"];
+  q.o.forEach(function(opt,i){
+    var btn=document.createElement("button");
+    btn.className="opt";
+    btn.innerHTML='<span class="ltr">'+letters[i]+'</span><span>'+opt+'</span>';
+    btn.onclick=function(){selOpt(i,btn);};
+    optsDiv.appendChild(btn);
+  });
+  document.getElementById("fb").className="fb";
+  document.getElementById("fb").innerHTML="";
+  document.getElementById("nxt").className="nxt";
+}
+
+function selOpt(i,btn){
+  if(answered)return;
+  answered=true;
+  var q=QS[cur];
+  document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;});
+  var ok=(i===q.a);
+  if(ok){btn.classList.add("ok");score++;themeScores[q.th]++;}
+  else{
+    btn.classList.add("ko");
+    document.querySelectorAll(".opt")[q.a].classList.add("show-ok");
+  }
+  var fb=document.getElementById("fb");
+  fb.className="fb on "+(ok?"ok":"ko");
+  fb.innerHTML="<strong>"+(ok?"✅ Bonne réponse !":"❌ Mauvaise réponse.")+"</strong> "+q.e;
+  document.getElementById("nxt").className="nxt on";
+}
+
+function nextQ(){
+  cur++;
+  if(cur>=QS.length)showResults();
+  else showQ();
+}
+
+function showResults(){
+  showScreen("s-results");
+  var total=QS.length;
+  var pct=Math.round(score/total*100);
+  document.getElementById("res-score").textContent=score+"/"+total;
+  document.getElementById("res-pct").textContent=pct+"%";
+  var msg="";
+  if(pct>=80)msg="🎉 Excellent ! Vous maîtrisez bien ce thème !";
+  else if(pct>=60)msg="👍 Bien ! Quelques points à réviser.";
+  else if(pct>=40)msg="📚 Continuez à travailler, vous progressez !";
+  else msg="💪 Courage ! Revoyez les notions avec votre formateur.";
+  document.getElementById("res-msg").textContent=msg;
+
+  var detail=document.getElementById("themes-detail");
+  detail.innerHTML="";
+  THEMES.forEach(function(th,ti){
+    var ts=themeScores[ti];
+    var tp=Math.round(ts/5*100);
+    var cls=tp>=75?"g":tp>=50?"m":"l";
+    var div=document.createElement("div");
+    div.className="theme-res";
+    div.innerHTML='<div class="theme-header"><span class="theme-name">'+th.ic+" "+th.name+'</span><span class="theme-score">'+ts+'/5</span></div><div class="bar-bg"><div class="bar-fill '+cls+'" style="width:'+tp+'%"></div></div>';
+    detail.appendChild(div);
+  });
+
+  // Auto-send email
+  setTimeout(function(){ sendEmail(); }, 500);
+}
+
+function sendEmail(){
+  var total=QS.length;
+  var pct=Math.round(score/total*100);
+  var body="Résultats — "+QUIZ_TITLE+"\n\n";
+  body+="Apprenant : "+appName+"\n";
+  body+="Score global : "+score+"/"+total+" ("+pct+"%)\n\n";
+  body+="Détail par thème :\n";
+  THEMES.forEach(function(th,ti){
+    body+="  "+th.ic+" "+th.name+" : "+themeScores[ti]+"/5\n";
+  });
+  body+="\n---\nEnvoyé depuis le Quiz GRETA Lectio";
+  window.location.href="mailto:"+EMAIL
+    +"?subject="+encodeURIComponent("[Quiz "+QUIZ_ID+"] "+appName+" – "+pct+"%")
+    +"&body="+encodeURIComponent(body);
+}
+
+function restart(){
+  showScreen("s-home");
+  document.getElementById("inp-nom").value="";
+  document.getElementById("inp-prenom").value="";
+}
+</script>
+</body>
+</html>
